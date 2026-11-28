@@ -1,0 +1,16 @@
+format: KDSL
+profile: semantic-data
+mode: dense
+language: ja
+辞書参照: world@1.0
+基点: D01
+事象ID: E04
+時点: D04
+根拠: V01_CH008#S03
+変化:
+  ルノア.所持金: -360カル
+  一行.食料: +6人日
+  ルノア.対ミアナ: 依頼関係→実務信頼
+因果:
+  補給不確実→食料追加
+  判断有用性認識→実務信頼形成

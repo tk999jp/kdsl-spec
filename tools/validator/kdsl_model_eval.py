@@ -2,7 +2,7 @@
 
 Only evaluates four existing decision-oriented examples. Does not execute the
 quoted instructions, interpret arbitrary KDSL, or prove semantic equivalence.
-External model calls are opt-in and require OPENAI_API_KEY.
+External calls are opt-in. Responses API and explicit Chat Completions endpoints are supported.
 """
 
 import argparse
@@ -12,7 +12,8 @@ import json
 import os
 from pathlib import Path
 import sys
-from urllib import error, request
+import time
+from urllib import error, request, parse
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "examples" / "kanji" / "behavior_cases.json"
@@ -128,6 +129,12 @@ def score_rows(rows, requests, full=False):
         complete = len(present) == len(ids)
         measured = [by_id[rid].get("input_tokens") for rid in present]
         measured = [int(n) for n in measured if isinstance(n, int) and n >= 0]
+        outputs = [by_id[rid].get("output_tokens") for rid in present]
+        outputs = [n for n in outputs if type(n) is int and n >= 0]
+        paired_usage = [(by_id[rid].get("input_tokens"), by_id[rid].get("output_tokens")) for rid in present]
+        totals = [a + b for a, b in paired_usage if type(a) is int and type(b) is int and a >= 0 and b >= 0]
+        elapsed = [by_id[rid].get("elapsed_seconds") for rid in present]
+        elapsed = [n for n in elapsed if type(n) in (int, float) and n >= 0]
         summary[mode] = {
             "correct": correct, "observed": len(present), "expected": len(ids),
             "invalid": invalid, "complete": complete,
@@ -136,6 +143,12 @@ def score_rows(rows, requests, full=False):
             "input_tokens_measured": len(measured),
             "input_tokens_total": sum(measured) if measured else None,
             "input_tokens_mean": round(sum(measured) / len(measured), 1) if measured else None,
+            "output_tokens_measured": len(outputs),
+            "output_tokens_total": sum(outputs) if outputs else None,
+            "total_tokens_measured": len(totals),
+            "total_tokens": sum(totals) if totals else None,
+            "elapsed_measured": len(elapsed),
+            "elapsed_seconds_total": round(sum(elapsed), 3) if elapsed else None,
         }
     paired = {}
     for alternative in ("min", "dense"):
@@ -161,7 +174,11 @@ def score_rows(rows, requests, full=False):
     models = sorted({str(r.get("model")) for r in rows if r.get("model")})
     if len(models) > 1:
         raise ValueError("mixed model identifiers; score models separately")
+    configs = {json.dumps(r["run_config"], sort_keys=True, ensure_ascii=False) for r in rows if "run_config" in r}
+    if len(configs) > 1 or (configs and any("run_config" not in r for r in rows)):
+        raise ValueError("mixed run configurations; score separately")
     return {
+        "run_config": json.loads(next(iter(configs))) if configs else None,
         "kind": "KDSL model behavior evaluation (not semantic proof)",
         "models": models, "complete": all(s["complete"] for s in summary.values()),
         "expected_requests": len(requests), "received_requests": len(by_id),
@@ -201,27 +218,54 @@ def extract_output_text(response):
     return "".join(texts)
 
 
-def call_openai(model, system, user, api_key):
-    payload = json.dumps({
-        "model": model,
-        "instructions": system,
-        "input": user,
-        "max_output_tokens": 256,
-        "store": False,
-    }, ensure_ascii=False).encode("utf-8")
-    req = request.Request("https://api.openai.com/v1/responses", data=payload,
-                          headers={"Authorization": "Bearer " + api_key,
-                                   "Content-Type": "application/json"}, method="POST")
+def call_model(model, system, user, api_key, *, api="responses", endpoint=None,
+               max_output_tokens=256, temperature=None, timeout=120, extra_body=None):
+    if api == "responses":
+        endpoint = endpoint or "https://api.openai.com/v1/responses"
+        payload = {"model": model, "instructions": system, "input": user,
+                   "max_output_tokens": max_output_tokens, "store": False}
+    elif api == "chat":
+        if not endpoint:
+            raise ValueError("Chat Completions requires explicit --endpoint")
+        payload = {"model": model, "messages": [
+            {"role": "system", "content": system}, {"role": "user", "content": user}],
+            "max_tokens": max_output_tokens, "stream": False}
+    else:
+        raise ValueError("unknown API")
+    if temperature is not None:
+        payload["temperature"] = temperature
+    extra_body = extra_body or {}
+    if set(extra_body) & (set(payload) | {"temperature", "max_completion_tokens", "max_output_tokens", "max_tokens", "stream", "messages", "input", "instructions", "tools", "tool_choice"}):
+        raise ValueError("extra body must not override evaluation inputs or limits")
+    payload.update(extra_body)
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    req = request.Request(endpoint, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                          headers=headers, method="POST")
+    started = time.monotonic()
     try:
-        with request.urlopen(req, timeout=120) as response:
+        with request.urlopen(req, timeout=timeout) as response:
             result = json.loads(response.read().decode("utf-8"))
     except error.HTTPError as exc:
-        raise RuntimeError(f"OpenAI API returned HTTP {exc.code}; stopping") from exc
+        raise RuntimeError(f"Model API returned HTTP {exc.code}; stopping") from exc
+    elapsed = time.monotonic() - started
     usage = result.get("usage") or {}
-    return {"status": result.get("status"), "response": extract_output_text(result),
-            "model": result.get("model", model),
-            "input_tokens": usage.get("input_tokens"),
-            "output_tokens": usage.get("output_tokens")}
+    if api == "responses":
+        status, answer = result.get("status"), extract_output_text(result)
+        it, ot = usage.get("input_tokens"), usage.get("output_tokens")
+    else:
+        choices = result.get("choices") or []
+        choice = choices[0] if len(choices) == 1 else {}
+        status = "completed" if choice.get("finish_reason") == "stop" else "incomplete"
+        answer = (choice.get("message") or {}).get("content")
+        it, ot = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    return {"status": status, "response": answer, "model": result.get("model", model),
+            "input_tokens": it, "output_tokens": ot, "elapsed_seconds": round(elapsed, 3)}
+
+
+def call_openai(model, system, user, api_key):
+    return call_model(model, system, user, api_key)
 
 
 def main(argv=None):
@@ -235,6 +279,13 @@ def main(argv=None):
             sub.add_argument("--out", required=True)
         if name == "run":
             sub.add_argument("--model", required=True)
+            sub.add_argument("--api", choices=("responses", "chat"), default="responses")
+            sub.add_argument("--endpoint", help="full HTTP(S) API endpoint; required for chat")
+            sub.add_argument("--api-key-env", help="credential environment variable (default: OPENAI_API_KEY for official OpenAI endpoint; KDSL_MODEL_API_KEY otherwise)")
+            sub.add_argument("--max-output-tokens", type=int, default=256)
+            sub.add_argument("--temperature", type=float)
+            sub.add_argument("--timeout", type=float, default=120)
+            sub.add_argument("--extra-body", default="{}", help="provider-specific JSON object, e.g. thinking options; do not include secrets")
         if name == "score":
             sub.add_argument("--responses", required=True)
             sub.add_argument("--out", help="optional summary JSON")
@@ -244,16 +295,45 @@ def main(argv=None):
         write_jsonl(args.out, tasks)
         print(f"Prepared {len(tasks)} requests; no model invoked; gold answers excluded.")
     elif args.command == "run":
-        key = os.environ.get("OPENAI_API_KEY")
-        if not key:
-            parser.error("OPENAI_API_KEY missing; no model requests executed")
+        endpoint = args.endpoint or ("https://api.openai.com/v1/responses" if args.api == "responses" else None)
+        if not endpoint:
+            parser.error("--endpoint required for chat")
+        url = parse.urlparse(endpoint)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password or url.query or url.fragment:
+            parser.error("use a full HTTP(S) endpoint without credentials, query or fragment")
+        key_env = args.api_key_env or ("OPENAI_API_KEY" if url.hostname == "api.openai.com" and url.scheme == "https" else "KDSL_MODEL_API_KEY")
+        key = os.environ.get(key_env)
+        loopback = url.hostname in ("localhost", "127.0.0.1", "::1")
+        if not key and not loopback:
+            parser.error("API key missing; no model requests executed")
+        if key and url.scheme != "https" and not loopback:
+            parser.error("non-loopback credentialed endpoint requires HTTPS")
+        if args.max_output_tokens <= 0 or args.timeout <= 0:
+            parser.error("output limit and timeout must be positive")
+        try:
+            extra = json.loads(args.extra_body)
+        except json.JSONDecodeError:
+            parser.error("--extra-body must be JSON")
+        if not isinstance(extra, dict):
+            parser.error("--extra-body must be an object")
+        reserved = {"model", "instructions", "input", "messages", "store", "stream",
+                    "temperature", "max_tokens", "max_output_tokens", "max_completion_tokens", "tools", "tool_choice"}
+        if reserved & set(extra):
+            parser.error("--extra-body cannot override evaluation inputs or limits")
+        config = {"api": args.api, "endpoint": endpoint, "model": args.model,
+                  "max_output_tokens": args.max_output_tokens, "temperature": args.temperature,
+                  "extra_body": extra, "timeout": args.timeout}
         out = Path(args.out)
         if out.exists():
             parser.error("output file already exists; refusing overwrite")
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("x", encoding="utf-8") as fh:
             for i, task in enumerate(tasks, 1):
-                result = call_openai(args.model, task["system"], task["user"], key)
+                result = call_model(args.model, task["system"], task["user"], key,
+                                    api=args.api, endpoint=endpoint,
+                                    max_output_tokens=args.max_output_tokens,
+                                    temperature=args.temperature, timeout=args.timeout, extra_body=extra)
+                result["run_config"] = config
                 record = {k: task[k] for k in ("request_id", "scenario_id", "mode", "repeat", "prompt_sha256")}
                 record.update(result)
                 fh.write(json.dumps(record, ensure_ascii=False) + "\n")

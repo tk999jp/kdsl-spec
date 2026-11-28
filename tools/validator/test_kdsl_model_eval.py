@@ -109,6 +109,38 @@ class KDSLModelEvaluationTests(unittest.TestCase):
         scored = ev.score_rows(rows, req)
         self.assertEqual(1, scored["by_mode"]["natural"]["invalid"])
 
+    def test_token_accounting(self):
+        req = ev.make_requests()
+        rows = fixture_rows(req)
+        for row in rows:
+            row.update(input_tokens=10, output_tokens=3, elapsed_seconds=1.5)
+        scored = ev.score_rows(rows, req)["by_mode"]["min"]
+        self.assertEqual(80, scored["input_tokens_total"])
+        self.assertEqual(24, scored["output_tokens_total"])
+        self.assertEqual(104, scored["total_tokens"])
+        self.assertEqual(8, scored["total_tokens_measured"])
+        self.assertEqual(12.0, scored["elapsed_seconds_total"])
+
+    def test_chat_compatible_mock(self):
+        fake = {"model": "local", "choices": [{"finish_reason": "stop",
+                "message": {"content": "はい", "reasoning_content": "not answer"}}],
+                "usage": {"prompt_tokens": 12, "completion_tokens": 4}}
+        from unittest.mock import MagicMock
+        mock = MagicMock()
+        mock.__enter__.return_value.read.return_value = json.dumps(fake).encode("utf-8")
+        with patch.object(ev.request, "urlopen", return_value=mock) as call:
+            result = ev.call_model("local", "system", "question", None, api="chat",
+                                   endpoint="http://127.0.0.1:1234/v1/chat/completions",
+                                   max_output_tokens=2048, temperature=0)
+        self.assertEqual("completed", result["status"])
+        self.assertEqual("はい", result["response"])
+        self.assertEqual(12, result["input_tokens"])
+        self.assertEqual(4, result["output_tokens"])
+        payload = json.loads(call.call_args.args[0].data)
+        self.assertEqual(2048, payload["max_tokens"])
+        self.assertEqual(0, payload["temperature"])
+        self.assertEqual("question", payload["messages"][1]["content"])
+
     def test_output_text_extraction(self):
         response = {"output": [{"type": "reasoning", "summary": []},
                                {"type": "message", "content": [

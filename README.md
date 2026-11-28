@@ -1,7 +1,7 @@
 # KDSL — 漢字圧縮Core 再構築候補
 
 ```text
-KDSL:=日本語prompt→漢字語幹／記号／最小制御語へ再構成するLLM直投入可能な漢字圧縮DSL
+KDSL:=日本語指示／意味情報→漢字語幹／記号／最小制御語へ再構成するLLM直投入可能な漢字圧縮DSL
 第一目的:=漢字圧縮
 成立条件:=意味保持／判断分岐保持／明示制約保持／直投入可能／人間修正可能
 ```
@@ -23,7 +23,11 @@ KDSL：
 ## 責務
 
 - `spec/core/`：漢字圧縮の定義／記法／mode。ここがKDSL本体。
-- `spec/profiles/`：用途別の変換指針。
+- `spec/dictionary/`：任意共通辞書（意味束・版・参照）。
+- `spec/profiles/`：Prompt／Data／Agent定義／Skill定義。
+- `spec/agent/`：明示Agent runの実行管理（Coreと分離）。
+- `evaluation/`：比較fixture・実測記録・評価方法。
+- `prompts/kdsl-converter-standalone.md`：単独投入用converter。
 - `spec/r1/`：作業結果の簡潔報告。KDSL本体ではない。
 - `spec/bridge/`：KDSL-DP／ADPSとの限定境界。KDSL本体を上書きしない。
 - `spec/lint/`：変換レビューの観点。形式合格は意味同等の証明ではない。
@@ -31,13 +35,17 @@ KDSL：
 
 参照優先順位と非正本の扱いは `spec/manifest.md`。旧branchの`experimental/`・`templates/`・旧`docs/reviews/`は現行仕様の根拠にしない。
 
+## 圧縮mode
+
+minは自己完結優先。denseは構造統合／意味束／辞書参照／確定基点との差分で意味保持内の投入量を最小化する。辞書なしでも使用可。
+
 ## 簡易検査
 
 ```bash
 python -m unittest discover -s tools/validator -p 'test_*.py' -v
 ```
 
-この検査はサンプルの短縮、保護文字列、基本記法の退行を確認するだけであり、任意LLMの意味同等、Agent完走、実機確認を保証しない。
+この検査は例示・意味分岐・評価器の回帰を確認する。任意LLMの意味同等、Agent完走、実機確認を保証しない。追加のAgent／Git帰属回帰は tools/validator/README.md 参照。
 
 ## 起点と採用方針
 

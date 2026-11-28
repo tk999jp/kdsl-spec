@@ -27,4 +27,13 @@ python tools/validator/kdsl_model_eval.py score --responses /tmp/kdsl_responses.
 python -m unittest discover -s tools/validator -p 'test_*.py' -v
 ```
 
-**境界・注意:** OpenAI Responses APIの`POST /v1/responses`を使用。任意の外部モデルに未接続のため、実モデルの結果はまだない。モデル側の未完了・予期しない回答は正答にしない。JSONLに欠落・異モデル混入・重複・プロンプトのハッシュ不一致があれば、完全な比較成績は出さない。APIのtoken使用量が報告されなければtokenは未計測。比較対象は4例の二値解釈能力に限定され、コード改修品質、全8例の意味同等性、実機検証を証明しない。
+**境界・注意:** 既存4系統の二値解釈評価。過去実測の記録は evaluation/results/ を参照。新実装のlive接続は未確認。モデル側の未完了・予期しない回答は正答にしない。JSONLに欠落・異モデル混入・重複・プロンプトのハッシュ不一致があれば、完全な比較成績は出さない。APIのtoken使用量が報告されなければtokenは未計測。比較対象は4例の二値解釈能力に限定され、コード改修品質、全8例の意味同等性、実機検証を証明しない。
+
+## OpenAI互換サーバー（LM Studio／llama.cpp等）
+
+~~~bash
+python tools/validator/kdsl_model_eval.py run --full --api chat --endpoint http://127.0.0.1:1234/v1/chat/completions --model YOUR_MODEL --temperature 0 --max-output-tokens 2048 --out results.jsonl
+python tools/validator/kdsl_model_eval.py score --full --responses results.jsonl
+~~~
+
+サーバーが受ける場合のみ --extra-body でThinking等のprovider固有JSONを指定する。UIでのThinking設定は別途記録し、汎用ON/OFFを仮定しない。loopback以外はAPI key環境変数必須。評価器は生成token・総token・経過秒も集計（欠測件数併記）。reasoning本文は回答に混ぜない。max tokens到達等の未完了は正答扱いしない。過去8例と質問hashは維持。実モデルAPIは自動試験から呼ばない。
