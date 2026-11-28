@@ -41,3 +41,5 @@ python tools/validator/kdsl_model_eval.py score --full --responses results.jsonl
 ## layered評価
 
 新旧dense／構造／辞書／差分を別条件で測る場合は `--suite layered`。旧 `--full` とは別コーパス。詳細は `evaluation/methodology/layered-evaluation.md`。
+
+`--suite layered-v2` はstate-historyの8方式比較。既存 `--suite layered` は旧27request／260回答項目を維持。終了理由を新規ログへ保存し、layered採点で数値・単位診断を追加する。PowerShellでJSONLを読む場合は `Get-Content -Encoding UTF8`。詳細は `evaluation/methodology/layered-v2.md`。

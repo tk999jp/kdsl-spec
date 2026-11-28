@@ -11,3 +11,5 @@ python tools/validator/kdsl_run_changed_git_regression.py
 二値評価器: docs/kdsl-model-eval.md。外部モデルを自動試験から呼ばない。Agent/R1の個別lintは各scriptの --help を参照。新辞書・状態投影の試験は閉じた例示用であり、任意KDSLの汎用parserではない。
 
 新方式比較: `python tools/validator/kdsl_layer_eval.py` で静的サイズ集計。`kdsl_model_eval.py prepare/run/score --suite layered` で固定質問の実モデル比較。`evaluation/methodology/layered-evaluation.md` 参照。
+
+`kdsl_layer_eval.py --version v2` で属性軸比較サイズ、`kdsl_model_eval.py prepare/run/score --suite layered-v2` で新8方式比較。旧コーパスは変更なし。

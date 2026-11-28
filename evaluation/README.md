@@ -16,3 +16,10 @@
 - 1反復27独立リクエスト、260回答項目。旧評価は `--suite legacy`（既定）で維持。
 - [比較手順](methodology/layered-evaluation.md)、[Windows回帰記録](results/windows-regression-d85a5a2.md)、[文字数初期計測](results/layered-v1-sizes.md)。
 - 新方式の実モデル結果は未収録。
+
+## 属性軸比較（layered-v2）
+
+- [state-history-v2.json](cases/layered/state-history-v2.json): 旧6方式を固定＋単位明示／属性軸の2方式。80回答項目/反復。
+- [比較手順](methodology/layered-v2.md)
+- [v1 Qwen3.5 9B実測](results/layered-v1-qwen35-9b-state-history-20261129.md)
+- [Windows回帰37件](results/windows-regression-6fd7b19.md)

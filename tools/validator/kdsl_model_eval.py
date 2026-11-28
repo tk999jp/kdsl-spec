@@ -254,14 +254,16 @@ def call_model(model, system, user, api_key, *, api="responses", endpoint=None,
     usage = result.get("usage") or {}
     if api == "responses":
         status, answer = result.get("status"), extract_output_text(result)
+        reason = (result.get("incomplete_details") or {}).get("reason") if status == "incomplete" else None
         it, ot = usage.get("input_tokens"), usage.get("output_tokens")
     else:
         choices = result.get("choices") or []
         choice = choices[0] if len(choices) == 1 else {}
-        status = "completed" if choice.get("finish_reason") == "stop" else "incomplete"
+        reason = choice.get("finish_reason")
+        status = "completed" if reason == "stop" else "incomplete"
         answer = (choice.get("message") or {}).get("content")
         it, ot = usage.get("prompt_tokens"), usage.get("completion_tokens")
-    return {"status": status, "response": answer, "model": result.get("model", model),
+    return {"status": status, "finish_reason": reason, "response": answer, "model": result.get("model", model),
             "input_tokens": it, "output_tokens": ot, "elapsed_seconds": round(elapsed, 3)}
 
 
@@ -274,7 +276,7 @@ def main(argv=None):
     command = parser.add_subparsers(dest="command", required=True)
     for name in ("prepare", "run", "score"):
         sub = command.add_parser(name)
-        sub.add_argument("--suite", choices=("legacy", "layered"), default="legacy")
+        sub.add_argument("--suite", choices=("legacy", "layered", "layered-v2"), default="legacy")
         sub.add_argument("--case", help="layered suite case ID; default all")
         sub.add_argument("--full", action="store_true", help="legacy only: 20 scenarios vs balanced quick 8")
         sub.add_argument("--repeats", type=int, default=1)
@@ -293,13 +295,14 @@ def main(argv=None):
             sub.add_argument("--responses", required=True)
             sub.add_argument("--out", help="optional summary JSON")
     args = parser.parse_args(argv)
-    layered = args.suite == "layered"
+    layered = args.suite in ("layered", "layered-v2")
     if layered:
         import kdsl_layer_eval
         if args.full:
             parser.error("--full is legacy only; layered already includes all cases")
         try:
-            tasks = kdsl_layer_eval.make_requests(args.repeats, args.case)
+            corpus = kdsl_layer_eval.load_corpus(kdsl_layer_eval.CORPUS_V2 if args.suite == "layered-v2" else kdsl_layer_eval.CORPUS)
+            tasks = kdsl_layer_eval.make_requests(args.repeats, args.case, corpus)
         except ValueError as exc:
             parser.error(str(exc))
     else:
@@ -339,7 +342,7 @@ def main(argv=None):
                   "max_output_tokens": args.max_output_tokens, "temperature": args.temperature,
                   "extra_body": extra, "timeout": args.timeout}
         if layered:
-            config.update(suite="layered", case=args.case)
+            config.update(suite=args.suite, case=args.case)
         out = Path(args.out)
         if out.exists():
             parser.error("output file already exists; refusing overwrite")
@@ -359,7 +362,7 @@ def main(argv=None):
         print(f"Saved {len(tasks)} model responses to {args.out}")
     else:
         rows = load_jsonl(args.responses)
-        summary = kdsl_layer_eval.score_rows(rows, tasks) if layered else score_rows(rows, tasks, args.full)
+        summary = kdsl_layer_eval.score_rows(rows, tasks, corpus) if layered else score_rows(rows, tasks, args.full)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         if args.out:
             out = Path(args.out)
