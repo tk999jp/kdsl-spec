@@ -1,6 +1,7 @@
 """Small, independent LLM behavior comparison for curated KDSL cases.
 
-Only evaluates four existing decision-oriented examples. Does not execute the
+Default suite evaluates the four original decision-oriented examples.
+The layered suite evaluates matched structural/dictionary/delta representations. Does not execute the
 quoted instructions, interpret arbitrary KDSL, or prove semantic equivalence.
 External calls are opt-in. Responses API and explicit Chat Completions endpoints are supported.
 """
@@ -273,7 +274,9 @@ def main(argv=None):
     command = parser.add_subparsers(dest="command", required=True)
     for name in ("prepare", "run", "score"):
         sub = command.add_parser(name)
-        sub.add_argument("--full", action="store_true", help="20 scenarios vs balanced quick 8")
+        sub.add_argument("--suite", choices=("legacy", "layered"), default="legacy")
+        sub.add_argument("--case", help="layered suite case ID; default all")
+        sub.add_argument("--full", action="store_true", help="legacy only: 20 scenarios vs balanced quick 8")
         sub.add_argument("--repeats", type=int, default=1)
         if name in ("prepare", "run"):
             sub.add_argument("--out", required=True)
@@ -290,7 +293,19 @@ def main(argv=None):
             sub.add_argument("--responses", required=True)
             sub.add_argument("--out", help="optional summary JSON")
     args = parser.parse_args(argv)
-    tasks = make_requests(args.full, args.repeats)
+    layered = args.suite == "layered"
+    if layered:
+        import kdsl_layer_eval
+        if args.full:
+            parser.error("--full is legacy only; layered already includes all cases")
+        try:
+            tasks = kdsl_layer_eval.make_requests(args.repeats, args.case)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        if args.case:
+            parser.error("--case requires --suite layered")
+        tasks = make_requests(args.full, args.repeats)
     if args.command == "prepare":
         write_jsonl(args.out, tasks)
         print(f"Prepared {len(tasks)} requests; no model invoked; gold answers excluded.")
@@ -323,6 +338,8 @@ def main(argv=None):
         config = {"api": args.api, "endpoint": endpoint, "model": args.model,
                   "max_output_tokens": args.max_output_tokens, "temperature": args.temperature,
                   "extra_body": extra, "timeout": args.timeout}
+        if layered:
+            config.update(suite="layered", case=args.case)
         out = Path(args.out)
         if out.exists():
             parser.error("output file already exists; refusing overwrite")
@@ -341,7 +358,8 @@ def main(argv=None):
                 print(f"{i}/{len(tasks)} {task['request_id']}", file=sys.stderr)
         print(f"Saved {len(tasks)} model responses to {args.out}")
     else:
-        summary = score_rows(load_jsonl(args.responses), tasks, args.full)
+        rows = load_jsonl(args.responses)
+        summary = kdsl_layer_eval.score_rows(rows, tasks) if layered else score_rows(rows, tasks, args.full)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         if args.out:
             out = Path(args.out)

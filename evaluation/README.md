@@ -9,3 +9,10 @@
 - examples/kanji/behavior_cases.json: 旧8例を再現用に維持。
 
 過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。新しいdenseのLLM評価は未実施。
+
+## 新方式比較（layered-v1）
+
+- cases/layered/corpus.json: 5ケース、48採点項目、6方式（差分は基点のある2ケースのみ）。
+- 1反復27独立リクエスト、260回答項目。旧評価は `--suite legacy`（既定）で維持。
+- [比較手順](methodology/layered-evaluation.md)、[Windows回帰記録](results/windows-regression-d85a5a2.md)、[文字数初期計測](results/layered-v1-sizes.md)。
+- 新方式の実モデル結果は未収録。

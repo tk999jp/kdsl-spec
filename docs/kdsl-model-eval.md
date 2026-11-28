@@ -37,3 +37,7 @@ python tools/validator/kdsl_model_eval.py score --full --responses results.jsonl
 ~~~
 
 サーバーが受ける場合のみ --extra-body でThinking等のprovider固有JSONを指定する。UIでのThinking設定は別途記録し、汎用ON/OFFを仮定しない。loopback以外はAPI key環境変数必須。評価器は生成token・総token・経過秒も集計（欠測件数併記）。reasoning本文は回答に混ぜない。max tokens到達等の未完了は正答扱いしない。過去8例と質問hashは維持。実モデルAPIは自動試験から呼ばない。
+
+## layered評価
+
+新旧dense／構造／辞書／差分を別条件で測る場合は `--suite layered`。旧 `--full` とは別コーパス。詳細は `evaluation/methodology/layered-evaluation.md`。
