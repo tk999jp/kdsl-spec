@@ -1,0 +1,34 @@
+name: KDSL Rebuild Regression
+
+on:
+  push:
+    branches:
+      - rebuild/kanji-core-identity
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validators
+        run: python -m compileall -q tools/validator
+      - name: Run unit and integration regressions
+        run: python -m unittest discover -s tools/validator -p "test_*.py" -v
+      - name: Run Agent scenarios
+        run: python tools/validator/kdsl_agent_operational_regression.py
+      - name: Run Git attribution regression
+        run: python tools/validator/kdsl_run_changed_git_regression.py
+      - name: Check layered-v2 static sizing
+        run: python tools/validator/kdsl_layer_eval.py --version v2
