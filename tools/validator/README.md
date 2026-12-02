@@ -17,3 +17,5 @@ python tools/validator/kdsl_run_changed_git_regression.py
 ## 再構築CI
 
 `rebuild/kanji-core-identity` へのpushでLinux/WindowsのPython 3.12回帰を実行する。対象はcompile・unittest・Agentシナリオ・実Git帰属・v2静的サイズ。外部LLMへ接続しない。CI合格は実モデル評価・Agent実run・RT:vとは区別する。
+
+`kdsl_memory_eval.py sizes` は辞書反復静的容量、`run/score` は4世代累積記憶の更新＋独立probe評価（明示run時のみLM Studio等loopback APIへ接続）。詳細は evaluation/methodology/memory-v1.md。

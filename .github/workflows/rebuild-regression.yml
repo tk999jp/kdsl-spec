@@ -32,3 +32,5 @@ jobs:
         run: python tools/validator/kdsl_run_changed_git_regression.py
       - name: Check layered-v2 static sizing
         run: python tools/validator/kdsl_layer_eval.py --version v2
+      - name: Check dictionary reuse static sizing
+        run: python tools/validator/kdsl_memory_eval.py sizes

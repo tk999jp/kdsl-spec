@@ -8,14 +8,14 @@
 - docs/reviews/kdsl-eval-pilot-01.md、docs/reviews/kdsl-compression-evaluation.md: mainから回収した過去評価。
 - examples/kanji/behavior_cases.json: 旧8例を再現用に維持。
 
-過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。新しいdenseのLLM評価は未実施。
+過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。layered-v1の一部は実モデル評価済み。layered-v2とmemory-v1の実モデル結果は未収録。
 
 ## 新方式比較（layered-v1）
 
 - cases/layered/corpus.json: 5ケース、48採点項目、6方式（差分は基点のある2ケースのみ）。
 - 1反復27独立リクエスト、260回答項目。旧評価は `--suite legacy`（既定）で維持。
 - [比較手順](methodology/layered-evaluation.md)、[Windows回帰記録](results/windows-regression-d85a5a2.md)、[文字数初期計測](results/layered-v1-sizes.md)。
-- 新方式の実モデル結果は未収録。
+- state-historyのQwen3.5 9B実測は下記結果参照。全5ケース実測は未収録。
 
 ## 属性軸比較（layered-v2）
 
@@ -23,3 +23,9 @@
 - [比較手順](methodology/layered-v2.md)
 - [v1 Qwen3.5 9B実測](results/layered-v1-qwen35-9b-state-history-20261129.md)
 - [Windows回帰37件](results/windows-regression-6fd7b19.md)
+
+## 永続記憶・辞書反復（memory-v1）
+
+- [累積記憶コーパス](cases/semantic-data/memory-v1.json)：3方式×4世代、156回答項目。
+- [評価手順](methodology/memory-v1.md)／[辞書反復静的比較](results/reuse-v1-static.md)。
+- 実モデル未実施。既存layered試験の入力・採点は変更なし。
