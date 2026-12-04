@@ -17,3 +17,5 @@ natural / min / dense（辞書なし・ありを区別）を同一意味・同�
 - 圧縮困難意味は自然文保持。削減だけでは合格にしない。
 
 旧二値評価器は20問×3条件、quickは8問×3条件。新layered評価は5ケースの固定質問を比較する（methodology/layered-evaluation.md）。memory-v1は4世代の実生成記憶連鎖と固定質問による反復更新比較（methodology/memory-v1.md）。任意作品・長文自由記述の汎用自動採点器ではない。今後の測定では原入力、辞書、出力、採点基準、model ID、provider、endpoint種別、Thinking設定、温度、上限、実測token/時間を対応保存。根拠なしの補完禁止。
+
+Native実験では実ロードcontext・reasoning指定・推論token実測を保存。strictと限定的value一致を分ける。memory-v2の新質問と追記方式は [memory-v2.md](memory-v2.md) 参照。

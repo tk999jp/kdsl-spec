@@ -43,3 +43,5 @@ python tools/validator/kdsl_model_eval.py score --full --responses results.jsonl
 新旧dense／構造／辞書／差分を別条件で測る場合は `--suite layered`。旧 `--full` とは別コーパス。詳細は `evaluation/methodology/layered-evaluation.md`。
 
 `--suite layered-v2` はstate-historyの8方式比較。既存 `--suite layered` は旧27request／260回答項目を維持。終了理由を新規ログへ保存し、layered採点で数値・単位診断を追加する。PowerShellでJSONLを読む場合は `Get-Content -Encoding UTF8`。詳細は `evaluation/methodology/layered-v2.md`。
+
+LM Studio Native v1: `run --api lmstudio --thinking on|off --context-length 16384`。実ロード設定を事前取得し、推論tokenを保存。既存API経路を維持。Native終了理由は未提供時に推定扱い。詳細は evaluation/methodology/memory-v2.md。

@@ -175,6 +175,8 @@ def request_diagnostic(row, obj):
     if row.get("status") == "completed":
         return "valid_json" if obj is not None else "invalid_json_or_keys"
     reason = row.get("finish_reason")
+    if row.get("limit_diagnostic") in ("suspected_context_limit","suspected_output_limit","suspected_both_limits"):
+        return row["limit_diagnostic"]
     if reason in ("length", "max_output_tokens"):
         return "output_limit"
     cfg = row.get("run_config") or {}
@@ -216,6 +218,8 @@ def score_rows(rows, requests, corpus=None):
         outcomes[rid] = {"valid_json": obj is not None, "answered": len(answers),
                          "correct": {k: answers.get(k) == v for k, v in expected.items()},
                          "request_diagnostic": outcome, "finish_reason": row.get("finish_reason"),
+                         "completion_basis": row.get("completion_basis"), "thinking_off_verified": row.get("thinking_off_verified"),
+                         "limit_diagnostic": row.get("limit_diagnostic"),
                          "answer_diagnostics": {k: answer_diagnostic(v, (obj or {}).get(k), k in (obj or {}))
                                                 for k, v in expected.items()} if obj is not None else {}}
 
@@ -241,9 +245,17 @@ def score_rows(rows, requests, corpus=None):
                   "answers_returned": sum(outcomes[rid]["answered"] for rid in present),
                   "request_diagnostics": dict(Counter(outcomes[rid]["request_diagnostic"] for rid in present)),
                   "answer_diagnostics": dict(Counter(d["category"] for rid in present for d in outcomes[rid]["answer_diagnostics"].values())),
+                  "numeric_format_correct": sum(d["category"] == "format_only" and isinstance(d["actual"],str)
+                                                for rid in present for d in outcomes[rid]["answer_diagnostics"].values()),
                   "correct": correct, "accuracy": correct / expected_answers if complete and expected_answers else None,
                   "observed_accuracy": correct / observed_answers if observed_answers else None}
-        for key, values in (("input_tokens", i), ("output_tokens", o), ("total_tokens", totals), ("elapsed_seconds", elapsed)):
+        result["value_correct"] = correct + result["numeric_format_correct"]
+        result["value_accuracy"] = result["value_correct"] / expected_answers if complete and expected_answers else None
+        result["valid_json_requests"] = sum(outcomes[rid]["valid_json"] for rid in present)
+        result["thinking_off_verified_requests"] = sum(received[rid].get("thinking_off_verified") is True for rid in present)
+        for key, values in (("input_tokens", i), ("output_tokens", o), ("total_tokens", totals), ("elapsed_seconds", elapsed),
+                            ("reasoning_tokens", [tokens(received[rid],"reasoning_tokens") for rid in present]),
+                            ("non_reasoning_tokens", [tokens(received[rid],"non_reasoning_tokens") for rid in present])):
             values = [v for v in values if v is not None]
             result[key] = {"measured_requests": len(values), "sum": sum(values) if values else None,
                            "complete": len(values) == len(ids)}

@@ -263,7 +263,11 @@ def call_model(model, system, user, api_key, *, api="responses", endpoint=None,
         status = "completed" if reason == "stop" else "incomplete"
         answer = (choice.get("message") or {}).get("content")
         it, ot = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    details = usage.get("output_tokens_details" if api == "responses" else "completion_tokens_details") or {}
+    rt = details.get("reasoning_tokens")
+    rt = rt if type(rt) is int and type(ot) is int and 0 <= rt <= ot else None
     return {"status": status, "finish_reason": reason, "response": answer, "model": result.get("model", model),
+            "reasoning_tokens": rt, "non_reasoning_tokens": ot-rt if rt is not None else None,
             "input_tokens": it, "output_tokens": ot, "elapsed_seconds": round(elapsed, 3)}
 
 
@@ -284,7 +288,9 @@ def main(argv=None):
             sub.add_argument("--out", required=True)
         if name == "run":
             sub.add_argument("--model", required=True)
-            sub.add_argument("--api", choices=("responses", "chat"), default="responses")
+            sub.add_argument("--api", choices=("responses", "chat", "lmstudio"), default="responses")
+            sub.add_argument("--thinking", choices=("on","off"), help="native API explicit reasoning")
+            sub.add_argument("--context-length", type=int, help="native API expected loaded context")
             sub.add_argument("--endpoint", help="full HTTP(S) API endpoint; required for chat")
             sub.add_argument("--api-key-env", help="credential environment variable (default: OPENAI_API_KEY for official OpenAI endpoint; KDSL_MODEL_API_KEY otherwise)")
             sub.add_argument("--max-output-tokens", type=int, default=256)
@@ -313,7 +319,8 @@ def main(argv=None):
         write_jsonl(args.out, tasks)
         print(f"Prepared {len(tasks)} requests; no model invoked; gold answers excluded.")
     elif args.command == "run":
-        endpoint = args.endpoint or ("https://api.openai.com/v1/responses" if args.api == "responses" else None)
+        import kdsl_lmstudio as native
+        endpoint = args.endpoint or ("https://api.openai.com/v1/responses" if args.api == "responses" else native.DEFAULT_ENDPOINT if args.api == "lmstudio" else None)
         if not endpoint:
             parser.error("--endpoint required for chat")
         url = parse.urlparse(endpoint)
@@ -341,6 +348,17 @@ def main(argv=None):
         config = {"api": args.api, "endpoint": endpoint, "model": args.model,
                   "max_output_tokens": args.max_output_tokens, "temperature": args.temperature,
                   "extra_body": extra, "timeout": args.timeout}
+        if args.api == "lmstudio":
+            config["temperature"] = args.temperature if args.temperature is not None else 0
+            if extra:
+                parser.error("--extra-body is not supported for native API")
+            try:
+                config.update(thinking_requested=args.thinking, context_length=args.context_length,
+                              loaded_model=native.preflight(args.model,key,endpoint,args.context_length,args.thinking,args.timeout))
+            except (ValueError,RuntimeError) as exc:
+                parser.error(str(exc))
+        elif args.thinking is not None or args.context_length is not None:
+            parser.error("--thinking/--context-length require --api lmstudio")
         if layered:
             config.update(suite=args.suite, case=args.case)
         out = Path(args.out)
@@ -349,10 +367,16 @@ def main(argv=None):
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("x", encoding="utf-8") as fh:
             for i, task in enumerate(tasks, 1):
-                result = call_model(args.model, task["system"], task["user"], key,
-                                    api=args.api, endpoint=endpoint,
-                                    max_output_tokens=args.max_output_tokens,
-                                    temperature=args.temperature, timeout=args.timeout, extra_body=extra)
+                if args.api == "lmstudio":
+                    result = native.call_model(args.model,task["system"],task["user"],key,endpoint=endpoint,
+                                               thinking=args.thinking,context_length=args.context_length,
+                                               max_output_tokens=args.max_output_tokens,temperature=args.temperature if args.temperature is not None else 0,
+                                               timeout=args.timeout)
+                else:
+                    result = call_model(args.model, task["system"], task["user"], key,
+                                        api=args.api, endpoint=endpoint,
+                                        max_output_tokens=args.max_output_tokens,
+                                        temperature=args.temperature, timeout=args.timeout, extra_body=extra)
                 result["run_config"] = config
                 record = {k: task[k] for k in ("request_id", "scenario_id", "mode", "repeat", "prompt_sha256")}
                 record.update(result)

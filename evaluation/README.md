@@ -8,7 +8,7 @@
 - docs/reviews/kdsl-eval-pilot-01.md、docs/reviews/kdsl-compression-evaluation.md: mainから回収した過去評価。
 - examples/kanji/behavior_cases.json: 旧8例を再現用に維持。
 
-過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。layered-v1の一部は実モデル評価済み。layered-v2とmemory-v1の実モデル結果は未収録。
+過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。layered-v1の一部は実モデル評価済み。layered-v2とmemory-v1の実モデル結果は下記参照。
 
 ## 新方式比較（layered-v1）
 
@@ -28,4 +28,11 @@
 
 - [累積記憶コーパス](cases/semantic-data/memory-v1.json)：3方式×4世代、156回答項目。
 - [評価手順](methodology/memory-v1.md)／[辞書反復静的比較](results/reuse-v1-static.md)。
-- 実モデル未実施。既存layered試験の入力・採点は変更なし。
+- memory-v1の実測結果は下記参照。既存layered試験の入力・strict採点は変更なし。
+
+## Native・差分追記比較（memory-v2）
+
+- [方法](methodology/memory-v2.md)／[コーパス](cases/semantic-data/memory-v2.json)。
+- [layered-v2実測・書式補正](results/layered-v2-qwen35-9b-20261203.md)
+- [memory-v1実測・Native OFF単発確認](results/memory-v1-qwen35-9b-20261203-05.md)
+- Native評価器経由ON/OFF・memory-v2実測は未実施。
