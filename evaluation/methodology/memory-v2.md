@@ -23,4 +23,4 @@ if ($LASTEXITCODE -eq 0) {
 }
 ~~~
 
-ONは --thinking on、別名出力。v1は --version v1 で旧質問・方式を維持。layered-v2も kdsl_model_eval.py run --suite layered-v2 --case state-history --api lmstudio --thinking off --context-length 16384 --model qwen/qwen3.5-9b --temperature 0 --max-output-tokens 8192 --timeout 600 --out <new-file> で同様に制御。scoreは従来CLI。実機評価器経由Native runは未確認。CIはmockのみ。
+ONは --thinking on、別名出力。v1は --version v1 で旧質問・方式を維持。layered-v2も kdsl_model_eval.py run --suite layered-v2 --case state-history --api lmstudio --thinking off --context-length 16384 --model qwen/qwen3.5-9b --temperature 0 --max-output-tokens 8192 --timeout 600 --out <new-file> で同様に制御。scoreは従来CLI。実機評価器経由Native OFF runは[実測済](../results/memory-native-off-20261206.md)。Native ON同条件は未実施。CIはmockのみ。

@@ -42,3 +42,7 @@ Core/R1/Lintの理解補助
 exampleを実運用promptとして使う場合はKDSL_PROMPTへ正規化必須
 example内の値を現行repo状態として扱うこと禁止
 ```
+
+## AI間指示・結果伝達（現Core）
+
+[ai-exchange](ai-exchange/README.md) は同一意味の自然文／min／dense指示・結果例と、既存AgentへのKDSL正本参照／指定報告の配置例。例は正本・実行証跡ではない。

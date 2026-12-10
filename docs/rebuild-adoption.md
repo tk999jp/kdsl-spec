@@ -11,4 +11,6 @@
 - 旧8例と二値比較質問は過去評価の再現用に維持。新圧縮方式は独立fixtureで比較。
 - 評価器：OpenAI Responses互換に加え明示Chat Completions endpoint、出力上限、温度、生成／総tokenと経過秒を追加。
 
+追加整理：人→AIに限定せずAI→Agent／Agent→Agent指示・委譲／結果返却を主要用途へ明記。標準・互換運用の正本参照／指定報告と、正本非参照受信の読解互換を区別。永続記憶の追加開発は保留、評価資産は保持。
+
 非採用：Agent全用途必須化、汎用parser、Packet、Safety Gate Registry、辞書必須化。main変更／merge／releaseは本作業外。

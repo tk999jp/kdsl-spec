@@ -10,7 +10,11 @@
 
 過去の実測について生ログ・モデルの正確なbuild・全入力の回収が未完のものは明記する。layered-v1の一部は実モデル評価済み。layered-v2とmemory-v1の実モデル結果は下記参照。
 
-## 新方式比較（layered-v1）
+## 主評価：AI間双方向伝達
+
+[AI間指示・RESULT圧縮評価](methodology/ai-exchange.md)を主評価方針とする。送信側の正本参照生成／受信側の正本参照遂行／指定RESULT返却／統括判断／正本非参照直接読解を分離する。既存の固定質問型評価は補助診断として再利用。新規実Agent比較は未実施。
+
+## 補助診断（layered-v1）
 
 - cases/layered/corpus.json: 5ケース、48採点項目、6方式（差分は基点のある2ケースのみ）。
 - 1反復27独立リクエスト、260回答項目。旧評価は `--suite legacy`（既定）で維持。
@@ -35,4 +39,5 @@
 - [方法](methodology/memory-v2.md)／[コーパス](cases/semantic-data/memory-v2.json)。
 - [layered-v2実測・書式補正](results/layered-v2-qwen35-9b-20261203.md)
 - [memory-v1実測・Native OFF単発確認](results/memory-v1-qwen35-9b-20261203-05.md)
-- Native評価器経由ON/OFF・memory-v2実測は未実施。
+- [Native OFF実測・生成記憶診断](results/memory-native-off-20261206.md)。ON同API比較は未実施。
+- 永続記憶は応用評価として保存。memory-v3／決定的状態投影の追加開発は保留。

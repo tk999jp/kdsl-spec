@@ -38,6 +38,8 @@ U自然文
 →U
 ```
 
+上記はCodex向け明示Agent runの例であり、通信主体を固定しない。AI／Agentによる局所Task委譲・他Agentへの指示もKDSL_PROMPT、指定結果返却もKDSL_RESULTを利用する。送受の正本参照とAGENTS.md／Skillによる運用指定はCoreに従う。通常の単発委譲にK1／P1Lを一律必須化しない。明示Agent runの状態管理・厳密handoffは本層の既存規則に従う。
+
 標準必須:
 
 ```text

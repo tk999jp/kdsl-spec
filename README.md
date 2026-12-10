@@ -6,6 +6,12 @@ KDSL:=日本語指示／意味情報→漢字語幹／記号／最小制御語�
 成立条件:=意味保持／判断分岐保持／明示制約保持／直投入可能／人間修正可能
 ```
 
+## 主要用途
+
+人→AI／AI→AI Agent／Agent→Agentの指示・委譲・情報共有、Agent→統括AIへの結果返却。送受双方の正本参照を標準とし、既存Agentへの互換運用は `AGENTS.md`／Skillで参照と指定KDSL出力を指示する。正本非参照の一般LLMには直接読解を求め、出力指定がなければ回答KDSL化を要求しない。
+
+Agent実行基盤は任意だが、AI間通信はKDSLの主要用途。 [運用配置](docs/usage-placement.md)／[双方向伝達評価](evaluation/methodology/ai-exchange.md)。
+
 ## 最小利用
 
 自然文：

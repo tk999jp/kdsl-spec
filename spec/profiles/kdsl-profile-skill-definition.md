@@ -17,4 +17,4 @@ language: ja
 未確認: 比較不能→完全一覧断定禁止
 ~~~
 
-実行条件・対象・例外を保持。技能は手順であり権限追加ではない。外部参照は利用環境で解決可能にする。SKILL.md等の必須front matter、外部tool名／command／pathを保持し本文のみKDSL化。Skillの存在・呼出・実行済みを混同しない。
+実行条件・対象・例外を保持。KDSL運用指定Skillでは正本参照・送信圧縮・指定結果報告を適用し、Skill自身も漢字圧縮可能。技能は手順であり権限追加ではない。外部参照は利用環境で解決可能にする。SKILL.md等の必須front matter、外部tool名／command／pathを保持し本文のみKDSL化。Skillの存在・呼出・実行済みを混同しない。

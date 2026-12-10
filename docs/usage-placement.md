@@ -10,7 +10,7 @@ Core変更:=なし
 ## 基本
 
 ```text
-KDSL:=現在Taskの意味／判断分岐／明示制約を高密度化する層
+KDSL:=人／AI／Agent間の指示・知識・結果を意味保持漢字圧縮する層
 KDSL!=Agent framework
 KDSL!=repo常設instruction
 KDSL!=procedure registry
@@ -65,8 +65,9 @@ Agent利用価値がある場合:
 U要求
 →KDSL_PROMPT
 →orchestrator
-→局所Task
+→局所KDSL_PROMPT
 →必要Agent
+→KDSL_RESULT／成果物
 →統合／検証
 ```
 
@@ -114,6 +115,10 @@ KDSL_PROMPT:
 ```
 
 Task固有値をAGENTSへ移して比較・再利用性を壊さない。常設規則を毎回KDSLへ複製しない。
+
+KDSL運用Agentでは `AGENTS.md`／Skillに正本所在・参照・送信規則・指定報告形式を設定する。標準受信・互換運用Agent双方で、適用正本を実際に取得する。委譲先に同じ規則が自動継承されると仮定せず、各Agentの利用環境で指定する。KDSL非導入・正本非参照の一般LLMには、必要語義を本文に含め、出力指定なしなら回答KDSL化不要。
+
+配置例: [AGENTS.md](../examples/ai-exchange/AGENTS.md)。この例を利用環境へ配置する際は実際の正本pathへ置換する。
 
 ## KDSL＋Skill
 

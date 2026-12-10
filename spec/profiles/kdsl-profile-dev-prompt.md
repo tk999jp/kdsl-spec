@@ -10,7 +10,7 @@ safety: normal
 language: ja
 ```
 
-AI coding tool向けpromptは`KDSL_PROMPT:`を先頭とする。Agentの状態管理はKDSL言語本体と分離し、必要な実行環境でだけ追加する。
+AI coding tool／Agentへの作業指示（人→AI、AI→AI、Agent→Agent）は`KDSL_PROMPT:`を先頭とする。送受双方で適用正本参照を標準とし、AGENTS.md／Skill等の指定KDSL回答を保持。Agentの状態管理はKDSL言語本体と分離し、必要な実行環境でだけ追加する。
 
 ## 最小例
 
