@@ -1,0 +1,12 @@
+KDSL_PROMPT:
+mode: dense
+目的: 移動後cleanup純粋判定修正
+対象: transfer_policy.py／test_transfer_policy.pyのみ
+禁止: 後処理の実file操作／commit
+共通判定: 移動成功かつ各成立条件→True;他→False
+  should_delete_source_dir(move_ok, src_empty): src dir空
+  should_delete_link(move_ok, link_exists): link存在
+保持: 両関数名/引数/戻値型;display_status動作
+試験: 両関数各2引数真偽全4組合せ追加/既存保持
+検証: python -m unittest -v 実行→結果確認
+報告: KDSL_RESULT;変更相対path全件/実行試験のみ/未実施明示

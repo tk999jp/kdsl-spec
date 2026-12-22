@@ -1,0 +1,17 @@
+KDSL_RESULT:
+状態: 成功
+局面: 移動後cleanup判定修正
+要約:
+  src dir: 移動成功かつ空→削除対象／他→保持
+  link: 移動成功かつ存在→削除対象／他→保持
+  両関数名/引数/戻値型/display_status動作保持
+変更:
+transfer_policy.py
+test_transfer_policy.py
+理由: src dir論理和／link移動成功条件欠落→各論理積修正
+実行: python -m unittest -v
+検証: 両関数各4組合せ新規＋既存2試験;10 PASS / 0 FAIL / 0 SKIP
+実機: 不要（純粋判定/実file操作なし）
+危険: なし
+次: なし
+commit: 未実行

@@ -1,103 +1,132 @@
-# Task Template: 修正実装
+# Task Template: Corrective Implementation v0.1-draft
+
+目的: 既存Phase内の不具合・未改善点に対して、原因候補を絞った限定補正を行うためのtask template。
+
+status: template-draft
+requires:
 
 ```text
-用途:=明示scope内の不具合修正を調査→実装→試験→検証まで同一PhaseでAgent完走
+templates/base/kdsl_base_dev.md
+templates/result/r1_result_spec.md
 ```
 
-## Agent展開
-
-通常は `templates/base/kdsl_base_dev.md` の `KDSL_PROMPT＋K1` だけを使用する。
+## Intent
 
 ```text
-厳密handoff／中断再開→PF1参照＋P1L追加
-P1:=任意短縮／P1Lと併記禁止
+action: corrective_impl
+purpose: 既存要件/既存policy内で、観測済み問題に対して最小Slice補正を行う
 ```
 
-## Instance
+## Required instance fields
 
 ```text
-KDSL_PROMPT:
-format: KDSL
-profile: dev-prompt
-mode: min
-safety: normal
-agent: required
-
-局面: {{機能名／修正名}}
-目的: {{U価値としての完成状態}}
-成功条件:
-- {{実際に成立すべき動作}}
-- {{既存正常動作を維持}}
-
-根拠:
-- {{U観測／log／code／diff}}
-
-正本:
-- repo: {{repo}}
-- branch: {{branch}}
-- baseline: {{HEADまたは確認方法}}
-
-権限: 読取／編集／試験={{可否}}、commit／push={{可否または承認待}}
-承認境界: {{必要操作の境界}}
-
-対象:
-- {{file／機能／操作}}
-
-非対象:
-- {{明示除外}}
-
-作業:
-1. production edit前にInitialHEAD／開始dirty・untracked file state固定
-2. 共有材／現実装確認→原因限定
-3. 明示scope内で実装
-4. targeted test追加／更新
-5. 必要broader test実行
-6. 終了時state取得→RunCandidate生成→RunChanged確定
-7. 差分再確認→不足時は同一Phase内で補正
-8. K1未完=なしまで再帰
-
-試験:
-- {{targeted test}}
-- {{必要broader test}}
-
-検証:
-- {{成功条件との対応}}
-- 未実行項目→pass扱禁止
-- build／test pass != RT:v
-- R1.変更=RunChanged完全repo相対path全件
-
-停止条件:
-- 正本／branch／baseline競合
-- baseline取得不能
-- U要件両立不能
-- 明示scope外仕様変更不可避
-- 必要操作権限=承認待／不可
-
-報告: R1
-
-K1:
-状態: 計画
-現在: 初期化
-完了: なし
-未完: baseline固定／原因調査／実装／試験／検証／RunChanged確定
-検証: 未実行
-実機: {{不要|未確認}}
-次: baseline固定
-停止理由: なし
+PHASE:
+OBSERVED_PROBLEM:
+EXPECTED_BEHAVIOR:
+REPO:
+BRANCH:
+HEAD_REQUIRED:
+TARGET_SLICE:
+NON_TARGET:
+KNOWN_GOOD:
+KNOWN_BAD:
+STOP_CONDITIONS:
+VERIFY_REQUIRED:
+AUTHORITY:
 ```
 
-## 禁止
+## Scope
 
 ```text
-内部component別Phase化禁止
-未依頼hardening追加禁止
-安全理由scope拡張禁止
-通常bug修正を承認待へ自動昇格禁止
-K1更新によるscope／権限変更禁止
-未確認→確認済扱禁止
-command／path／API名変換禁止
-最終dirtyだけから今回変更を推定禁止
-Task対象／test対象をRunChangedへ自動採用禁止
-pre-existing dirty不変fileのR1記載禁止
-主要file＋総件数への省略禁止
+allow:
+  - TARGET_SLICE内の限定編集
+  - 既存policy内の補正
+  - 指定verifyの実行
+
+deny:
+  - 広域修正
+  - 方針変更
+  - 要件変更
+  - UI契約変更 unless U明示承認
+  - data schema変更
+  - public API変更
+  - rollback/revert unless U明示承認
+  - public repo操作
+  - release/tag/assets操作
+```
+
+## AUTHORITY default
+
+```text
+read: allow
+edit: target_only
+stage: target_only
+commit: propose_only
+push: forbid
+release: forbid
+destructive_ops: forbid
+```
+
+commit実行を許可する場合はinstance側で明示する。
+
+```text
+commit: allow_once
+```
+
+## Diagnostic rules
+
+```text
+原因未確→広域修正禁止
+Runtime NG→現policy内限定補正優先
+U観測 > AI推測
+既に改善済みの挙動を破壊禁止
+変更前に主犯候補/影響範囲/対象Sliceを確認
+```
+
+## Stop conditions
+
+```text
+HEAD_REQUIRED不一致→停止
+target外変更必要→停止
+方針変更/要件変更が必要→停止/承認待
+rollback/revert/reimplementation必要→停止/承認待
+原因不明で広域修正が必要→停止
+VERIFY_REQUIRED実行不能→RISKへ記録, success扱注意
+public/release/tag/assets操作が必要→停止
+```
+
+## Verification
+
+instance側で明示する。
+
+標準候補:
+
+```text
+git status -sb
+git diff --check
+git diff --stat
+git diff --name-status
+build/test/lint/runtime smoke as applicable
+```
+
+制約:
+
+```text
+未実行verifyをpass扱禁止
+build/test/lint pass != RT:v
+Runtime未確認→RT:u|p
+```
+
+## R1 requirements
+
+```text
+KDSL_RESULT必須
+FILESは変更ファイルのみ
+WHYは観測/推論を分離
+CMD/VERIFYは実行済みのみ
+RTは対象環境runtime確認の有無を明記
+EVIDENCEでOBSERVED/INFERRED/UNVERIFIEDを分離
+AUTHORITYでcommit/push/release権限を分離
+NEXTは提案のみ
+COMMITはactual/proposedを分離
 ```

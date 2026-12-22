@@ -1,5 +1,12 @@
 # Changelog
 
+## Kanji Core integration (unreleased)
+
+- Adopt rebuilt kanji-first Core, bidirectional AI exchange, dictionary and semantic-data, optional Agent execution, and project-context v1.0.
+- Preserve prior main history at `8c9e4e0`; previous validators and reviews remain historical assets, not active canonical requirements.
+- No tag or Release change.
+
+
 ## Unreleased — Kanji Identity Restoration
 
 ### Restored

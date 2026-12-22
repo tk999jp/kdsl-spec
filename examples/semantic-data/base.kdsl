@@ -1,0 +1,11 @@
+format: KDSL
+profile: semantic-data
+mode: min
+language: ja
+辞書参照: world@1.0
+時点: D01
+状態:
+  ルノア.所持金: 1200カル
+  ルノア.健康: 古傷有/活動可
+  ルノア.対ミアナ: 依頼関係
+  一行.食料: 12人日

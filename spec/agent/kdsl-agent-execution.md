@@ -25,7 +25,7 @@ Agent層!=汎用安全framework
 
 ## 1. 標準経路
 
-Codex開発作業ではAgent駆動を使用する。ただし通常投入は最小構成とする。
+明示的にAgent駆動を選択したCodex開発runの標準経路。一般Prompt／Data／Result／静的定義ではAgent層とK1は任意。
 
 ```text
 U自然文
@@ -37,6 +37,8 @@ U自然文
 →ChatGPT
 →U
 ```
+
+上記はCodex向け明示Agent runの例であり、通信主体を固定しない。AI／Agentによる局所Task委譲・他Agentへの指示もKDSL_PROMPT、指定結果返却もKDSL_RESULTを利用する。送受の正本参照とAGENTS.md／Skillによる運用指定はCoreに従う。通常の単発委譲にK1／P1Lを一律必須化しない。明示Agent runの状態管理・厳密handoffは本層の既存規則に従う。
 
 標準必須:
 
@@ -177,7 +179,7 @@ test実行対象を変更file扱い
 pre-existing dirty不変fileを混入
 ```
 
-baseline取得不能時はproduction editを開始しない。validator／lintはpath形式を検査できるが、実baselineとの意味一致は証明しない。
+当該runの変更帰属が必須でbaseline取得不能の場合は未確認を明示し、完全帰属を断定しない。明示承認条件は保持する。validator／lintはpath形式を検査できるが、実baselineとの意味一致は証明しない。
 
 ## 4. P1L
 
@@ -292,6 +294,10 @@ PF1適用→権限拡張禁止
 未依頼hardening→未完追加禁止
 ```
 
+## 静的定義と記憶
+
+Agent定義／Skill定義は各profileを参照。K1はrun状態のみ。辞書／semantic-dataは任意資料で、保存記録から権限を生成しない。技能実行結果はR1、永続知識への反映は明示更新scope内。
+
 ## 9. 非採用
 
 ```text
@@ -316,3 +322,7 @@ CI pass!=Codex runtime確認
 ```
 
 `examples/kanji/agent-operational-proof.kdsl.md`を`tools/validator/kdsl_agent_operational_regression.py`で検証し、`tools/validator/kdsl_run_changed_git_regression.py`で実Git repository上の候補収集とRunChanged帰属を検証する。Codex再帰完走・中断再開・承認境界停止、および任意Agentが対象repositoryでbaselineを正確に取得したことは実runで確認し、未確認時は未証明として扱う。
+
+## 製品開発Contextとの境界
+
+継続製品にproject-contextを採用する場合は [Profile](../profiles/kdsl-profile-project-context.md) を参照。Stateは製品開発状態の記録、K1は当run状態、PF1は継続運用設定。K1/R1欠落や古いStateのみで再実装・差分破棄・完了断定をしない。異常中断後は実状態照合から残作業を復元。既存K1/P1L/PF1規則は変更しない。
