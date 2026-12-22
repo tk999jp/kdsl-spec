@@ -1,393 +1,141 @@
-# KDSL Specification — Kanji Core
+# KDSL Specification — 漢字圧縮Core再構築候補
 
-## 0 定義
-
-```text
-KDSL:=日本語promptを漢字語幹／記号／最小制御語へ再構成する、LLM直投入可能な漢字圧縮DSL
-自然文=>助詞削減+重複統合+漢字語幹化+条件記号化+最小制御語化
-```
-
-第一目的は**漢字圧縮**。単なる日本語化、英語KEY構造化、安全契約framework化、schema化、証跡管理を第一目的へ置かない。
+## 定義
 
 ```text
-identity:=日本語／漢字圧縮／意味保持／LLM直投入／判断分岐保持／低tool依存／限定安全
+KDSL:=日本語の指示／意味情報を漢字語幹／記号／最小制御語へ再構成するLLM直投入可能な漢字圧縮DSL
+自然文=>助詞削減＋重複統合＋漢字語幹化＋条件／遷移記号化＋最小制御語化
 ```
 
-## 1 派生subset
-
-```text
-KDSL本体:=漢字圧縮
-KDSL-Intl:=非漢字言語／ASCII／英語KEY向け互換subset
-KDSL本体 > KDSL-Intl
-```
-
-禁止:
-
-```text
-KDSL-Intlを本体扱い禁止
-英語KEYを無指定既定化禁止
-漢字表現をoptional lexiconへ降格禁止
-非漢字対応を理由にidentity変更禁止
-```
-
-## 2 設計順位
+第一目的は**漢字圧縮**。英語KEY化、汎用安全framework化、schema化、証跡管理を目的としない。
 
 ```text
 第一目的:=漢字圧縮
-成立条件:=意味保持／LLM直投入／判断分岐保持／明示制約保持／Agent完走／出力安定／人間修正可能
+成立条件:=意味保持／判断分岐保持／明示制約保持／LLM直投入／人間修正可能
+最適化:=成立条件内で圧縮を高める
 ```
 
-不可侵:
+「第一目的」は成立条件を破ってよいという意味ではない。
+
+## 利用主体／双方向伝達
+
+KDSLは人→AIに限定しない。AI→AI／AI→Agent／Agent→Agentの作業指示・委譲・情報共有と、Agent→統括AI／人への結果伝達を主要用途とする。送受は固定役割ではなく、各メッセージで交替する。
+
+~~~text
+人→AI: 要求／判断／指示
+AI→AI／Agent: KDSL圧縮指示／知識
+Agent→Agent: 局所Task／委譲／引継情報
+Agent→統括AI: KDSL_RESULT／成果物参照
+AI↔Data: 圧縮意味情報
+~~~
+
+Agent間通信はKDSL本体の用途。Agentの起動・配置・権限・状態管理は外部実行層の責務で、KDSL成立条件ではない。
+
+## 正本参照／受信互換
+
+~~~text
+標準運用: 送受双方→適用KDSL正本参照
+互換運用Agent: AGENTS.md／Skill等→KDSL正本参照＋指定KDSL回答必須
+正本非参照受信: KDSL圧縮文→直接意味解釈
+~~~
+
+互換運用Agentとは既存AI／Agent環境にKDSL運用を組み込んだ受信主体。正本を参照できない一般LLMとは区別する。正本・適用profile・辞書等の共有値は実際に参照可能な場合だけ共有済みと扱う。指示／結果をKDSLで送信する側は適用正本に従って漢字圧縮する。受信側は次の委譲・報告時に送信側となる。
+
+正本非参照受信では、漢字語幹・記号・文脈から直接解釈可能なことを互換性の条件とする。必要な非自明語義・基点は本文に定義または展開し、参照不能な意味を省略しない。KDSLを受信したことだけで回答のKDSL化を要求しない。ただし明示の出力指定（AGENTS.md／Skill／当該指示等）は維持する。成果物は指定形式のまま、KDSL_RESULT等の通信部分を圧縮する。正本非参照受信の成立性を標準運用Agentの出力品質と混同しない。
+
+## 本体と派生
 
 ```text
-明示禁止
-明示未確認／未実行
-明示承認待
-明示rollback／revert
-明示data破壊防止
-明示public履歴保護
-明示RT:v条件
+KDSL本体:=日本語漢字圧縮
+KDSL-Intl:=非漢字言語／ASCII／英語KEYが必要な環境への派生subset
+KDSL本体 > KDSL-Intl
 ```
 
-不可侵条件は意味消失防止の限定保護であり、汎用安全frameworkではない。
+英語KEY既定化／漢字optional化／Intl本体化は禁止。
 
-## 2.1 契約保持
-
-```text
-契約世代:
-同一事項競合→後発確定>先発確定>仮説／提案／状態観測
-直近記述のみ→確定扱禁止
-撤回済／置換済判断→再採用禁止
-```
-
-```text
-正本:
-状態観測／実装／test／Docs／State／KDSL_RESULT:=観測／状態／証跡
-明示なし→契約正本扱禁止
-下位情報→上位契約上書禁止
-AI判断!=U確定
-source／test／Docs／State相互一致!=上位契約変更根拠
-派生観測:=上位契約の成立確認用証拠
-U明示／canonical根拠なし→派生観測を新規契約へ昇格禁止
-```
-
-```text
-意味scope:
-対象外の観測可能意味変更禁止
-集合演算／追加／置換／結合／clear／保存範囲／routing／fallback／default／副作用変更→semantic change
-内部rename／refactor可; 対象外動作同値必須
-```
-
-これらは明示意味の世代・正本・scopeを保持する規則であり、潜在risk推測による安全条件追加ではない。
-
-## 3 設計単位
-
-```text
-format: KDSL
-profile: dev-prompt|compact-prompt|converter|lint
-mode: readable|min|dense|lock
-safety: normal|lock-critical|lock-all
-agent: required|optional
-language: ja
-```
-
-通常既定:
+## 最小構成
 
 ```text
 format: KDSL
 profile: dev-prompt
 mode: min
 safety: normal
-agent: optional
 language: ja
 ```
 
-Codex開発作業では `agent: required`。通常会話、単発回答、変換のみは `agent: optional`。
+既定値を共有済みならheader省略可。ただしAI coding／Agent指示は先頭`KDSL_PROMPT:`を保持。
+
+## 圧縮処理
 
 ```text
-Agent目的:=U明示scopeを必要最小契約で調査→実装→検証→完了
+目的抽出
+→重複／同義統合
+→助詞削減
+→漢字語幹化
+→条件／遷移記号化
+→共通主語／条件抽出
+→必要時に正本値／意味束／辞書参照化
+→確定基点との差分化
+→明示制約照合
 ```
 
-Agent必須でもP1L／P1／PF1全量を自動必須化しない。
-
-## 4 漢字圧縮
-
-KEY翻訳だけで完了扱いしない。
+KEY翻訳だけで完了禁止。短名は意味明確な日本語を優先し、未定義の一字aliasは禁止。長いhash／path／固定条件の反復は1回定義後に参照。ただし**定義箇所の技術識別子は保持**する。
 
 ```text
-GOAL→目的
-WORK→作業
-VERIFY→検証
+自然文: 共有された材料だけで判断できる場合はAI coding toolへ調査を丸投げしない
+KDSL: 共有材判可→AI丸投禁止
+
+自然文: 移動に成功したリンクだけを削除し、失敗したリンクは残す
+KDSL: 移動成功link→src削除／失敗link→src保持
 ```
 
-だけでは不足。本文も助詞削減・重複統合・漢字語幹化・記号化する。
+## 共通圧縮機構
+
+~~~text
+L1:=語彙圧縮（助詞削減／漢字語幹）
+L2:=構造圧縮（共通主語／条件／作用範囲）
+L3:=意味束（同一意味群定義→再利用）
+L4:=辞書参照（定義版／scope固定）
+L5:=基点差分（基礎状態／契約＋変化）
+~~~
+
+漢字語幹は既知語義を利用する第一段階、明示辞書は固有語義を共有する第二段階。辞書は任意。意味束は構成要素・作用範囲・例外が同じ場合のみ再利用。差分は基点・順序・変更範囲を特定。未解決参照の推測禁止。圧縮困難意味は自然文保持。保存量／全投入token／生成tokenを分離計測。
+
+詳細: spec/dictionary/kdsl-dictionary.md。
+
+## 限定保護
+
+入力で明示された禁止／未確認／未実行／承認待／rollback／revert／data破壊防止／public履歴保護／RT:v条件は削除・反転・弱化禁止。
 
 ```text
-helperがdestination parentを先に作成していても、cross-volume directory moveがdestination collisionで失敗しない。
-=>
-跨volume dir移動: helper先行dst親作成済→collision失敗禁止
+安全契機:=明示重大条件の意味保持
+潜在risk推測→承認gate／停止条件／scope／Phase／architecture追加禁止
+通常bug修正→high-risk自動昇格禁止
 ```
 
-標準構造KEY:
+重大かつ即時影響のある追加riskはKDSL本文外に短く指摘し、入力契約へ混入しない。
+
+## 変換禁止
 
 ```text
-局面／目的／成功条件／根拠／正本／権限／承認境界／対象／非対象／作業／試験／検証／停止条件／報告
+command／path／URL／repo／branch／tag／package／class／method／property／API／file名／拡張子／Windows path／inline code
 ```
 
-CompactPrompt構造KEY:
+code block原則保持。Uがblock全体を変換指定した場合のみ日本語制御文の変換可。command／path／code／API名は常に保持。
+
+## 外部層との関係
 
 ```text
-目的／材料／出力／規則／確認
+KDSL Core:=共通漢字圧縮
+Dictionary:=任意の意味定義／参照
+Prompt:=動作契約
+Data:=永続意味記憶
+Result:=結果証跡
+Agent Definition:=静的役割
+Skill Definition:=再利用知識／手順
+KDSL-DP:=ADPS向けAuthoring形式
+R1／KDSL_RESULT:=結果の簡潔報告
+Agent実行管理!=KDSL本体
 ```
 
-未定義一字alias推測禁止。短い日本語KEYを優先する。
-
-## 4.1 圧縮成立／正本参照
-
-```text
-圧縮成立:=重複統合→正本値／意味参照化→意味束化→助詞削減→漢字語幹化→条件記号化→最小制御語化
-KEY構造化のみ!=圧縮成立
-本文自然文維持＋日本語KEY化のみ!=圧縮成立
-section分割目的の同義再掲禁止
-```
-
-同一長値・固定条件・同一契約意味は原則一回だけ定義し、以後は意味明確な短名で参照する。
-
-```text
-反復値:=hash／version／path／tag／Asset名／固定値／固定状態
-反復意味:=公開不変／候補一致／対象外不変／承認済等の同一契約
-正本: 候補:=<長値群>／公開:=<固定状態群>
-以後: 候補一致／公開不変／remote=候補
-```
-
-変換禁止対象そのものは定義箇所で保持する。参照短名は技術識別子の翻訳ではない。
-
-意味束:
-
-```text
-同一対象の複数固定要素→意味を変えず意味名へ統合可
-例: Package＋size＋hash→候補
-例: main＋tag→公開
-例: Release＋対象外Asset＋source＋dirty→保全
-意味束:=U明示／canonicalで既に存在する意味の圧縮名
-意味束による新条件生成禁止
-意味束定義後→成功／作業／検証／停止／報告は意味名参照優先
-構成要素に条件差あり→無理な束化禁止
-```
-
-```text
-section独立可読性目的の長値／意味再掲禁止
-意味束定義済み構成要素のsection別再展開禁止
-成功条件:=最終成立状態
-検証:=成立確認方法
-同じ成立状態を成功条件／検証／保持／停止条件／報告へ全文再掲禁止
-成功条件の否定形を停止条件へ全複製禁止
-```
-
-派生条件:
-
-```text
-U明示条件／canonical条件:=保持
-上位条件から導く具体観測→検証証拠として使用可
-派生観測→新規成功条件／停止条件／保持条件へ自動昇格禁止
-```
-
-作業文:
-
-```text
-作業:=操作語幹＋対象＋遷移／Gate
-方法説明／理由再説明／成功条件再掲禁止
-```
-
-制御語:
-
-```text
-技術識別子→保持
-一般制御英語→安定漢字語ありなら漢字化
-Candidate→候補
-baseline→基線
-read-only→読取
-exact→完全一致
-unrelated→対象外
-fallback→代替
-```
-
-上記は例であり、API名・command・property名等へ機械適用しない。
-
-短名はKDSL参照名であり、shell変数ではない。
-
-```text
-本文短名参照可
-inline code内へ短名を未展開literalとして実行command化禁止
-exact command要求時→実値展開
-command構造提示時→command名保持＋引数対応を本文分離
-```
-
-## 5 安全契機
-
-```text
-安全契機:=Uが明示した重大条件の限定保護
-安全契機!=汎用AI行動統制framework
-```
-
-禁止:
-
-```text
-潜在risk推測→本文へ自動追加禁止
-U未指定承認gate追加禁止
-安全理由scope拡張禁止
-安全理由Phase細分化禁止
-安全理由architecture再設計禁止
-通常改修high-risk自動昇格禁止
-追加hardeningを完成条件へ混入禁止
-「念のため」停止条件追加禁止
-```
-
-`lock-critical`は明示critical箇所だけを保護する。
-
-## 6 KDSL_PROMPT
-
-```text
-KDSL_PROMPT:
-format: KDSL
-profile: dev-prompt
-mode: min
-safety: normal
-agent: required
-
-局面:
-目的:
-成功条件:
-根拠:
-正本:
-権限:
-承認境界:
-対象:
-非対象:
-作業:
-試験:
-検証:
-停止条件:
-報告: R1
-
-K1:
-状態: 計画
-現在: 初期化
-完了: なし
-未完:
-検証: 未実行
-実機: 不要|未確認
-次: 調査
-停止理由: なし
-```
-
-```text
-KDSL_PROMPT前自然文禁止
-本文:=漢字圧縮
-英語構造KEY必須化禁止
-不要KEYは省略可
-正本定義済み長値／意味／意味束のsection再掲禁止
-```
-
-## 7 Agent層
-
-```text
-標準Agent:=KDSL_PROMPT＋K1
-P1L:=厳密handoff／中断再開用長形式
-P1:=任意短縮転送表現
-PF1:=継続project既定
-R1:=結果報告
-```
-
-P1L／PF1追加条件:
-
-```text
-中断再開
-複数agent handoff
-長時間run
-複雑承認境界
-project既定再利用
-U明示
-```
-
-```text
-PF1参照→P1L生成→K1初期化
-P1使用時→P1Lと併記禁止
-P1!=可逆性保証
-K1更新→目的／scope／権限変更禁止
-```
-
-Agent層正本は `spec/agent/kdsl-agent-execution.md`。
-
-## 8 KDSL_RESULT
-
-KDSL_RESULTは短い一時報告であり、仕様書・引継書・roadmapではない。
-
-```text
-KDSL_RESULT:
-状態:
-局面:
-要約:
-変更:
-理由:
-実行:
-検証:
-実機:
-危険:
-次:
-commit:
-```
-
-```text
-未実行command→実行欄記載禁止
-未実行verify→pass扱禁止
-build／lint／test／CI pass != RT:v
-RT:v:=対象環境runtime確認済のみ
-次:=提案、実行許可扱禁止
-commit:=実行済commitまたは推奨message
-自動commit許可扱禁止
-```
-
-## 9 境界
-
-```text
-KDSL:=LLM直投入可能な漢字圧縮prompt
-KDSL-DP:=Agent向けAuthoring形式
-K1:=標準agent run状態
-P1L:=条件付き厳密契約
-P1:=条件付き短縮転送
-PF1:=条件付きproject既定
-R1／KDSL_RESULT:=結果報告
-```
-
-```text
-KDSL-DP直接実行禁止
-通常Agent→KDSL_PROMPT＋K1
-厳密handoff→PF1参照＋P1L＋K1
-P1L／P1 valid != 全操作許可
-形式lint pass != Codex Agent実効性
-```
-
-Agent層はKDSL Coreの下位。P1／K1／PF1は漢字identityを上書きできない。Safety Gate Registry／Packet／R1C／Binding Evidenceを必須依存にしない。
-
-## 10 変換禁止
-
-```text
-command／path／URL／repo名／branch名／tag名／package名
-class名／method名／property名／API名／file名／拡張子／Windows path／inline code
-```
-
-英語技術識別子を無理に漢字化しない。
-
-## 11 identity変更
-
-次はbreakingであり、U明示承認必須。
-
-```text
-漢字圧縮を第一目的から外す
-英語KEYを既定化
-漢字をoptional化
-KDSL-Intlを本体化
-安全契機を第一目的化
-Agent層をKDSL本体より上位化
-```
+KDSL-DP直接実行禁止。KDSL-DP利用時はP1／P1L正規化必須。形式がvalidでも実行許可とは限らない。詳細は`spec/bridge/kdsl-adps-bridge.md`。

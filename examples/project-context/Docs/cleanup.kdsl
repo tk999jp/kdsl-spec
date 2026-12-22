@@ -1,0 +1,20 @@
+format: KDSL
+profile: project-context
+mode: min
+種別: Docs
+対象: 移動後cleanup純粋判定
+仕様ID: CLEANUP-01
+要求: 移動失敗→src dir/link保持
+契約:
+  共通: 移動成功かつ各条件→True;他→False
+    should_delete_source_dir(move_ok, src_empty): src dir空
+    should_delete_link(move_ok, link_exists): link存在
+保持: 両関数名/引数/戻値型/display_status動作;後処理実file操作なし
+検証条件:
+  両関数各真偽全4組合せ
+  既存display_status成功/失敗test保持
+  python -m unittest -v
+実機要否: 不要（純粋判定のみ）
+関連実装: examples/ai-exchange/task/transfer_policy.py
+関連試験: examples/ai-exchange/task/test_transfer_policy.py
+根拠: 人工例の確定要求（実製品仕様ではない）

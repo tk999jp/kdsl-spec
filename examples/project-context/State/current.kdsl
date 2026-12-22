@@ -1,0 +1,15 @@
+format: KDSL
+profile: project-context
+mode: min
+種別: State
+対象: 人工cleanup修正
+局面: TASK-cleanup
+状態: 検証待
+契約参照: Docs/cleanup.kdsl#CLEANUP-01
+完了: 両関数判定修正確認
+未完: 各4組合せtest追加/全test実行
+検証: 未実行
+実機: 不要（CLEANUP-01）
+次: test追加→python -m unittest -v
+根拠: 人工例の中断後照合結果（実製品実績ではない）
+基点: recovery-cases.json#source-ahead

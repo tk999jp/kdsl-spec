@@ -1,117 +1,24 @@
-# KDSL Glossary — Kanji Core + Agent
-
-## KDSL
+# KDSL 用語（再構築候補）
 
 ```text
-KDSL:=日本語promptを漢字語幹／記号／最小制御語へ再構成する、LLM直投入可能な漢字圧縮DSL
-```
-
-## 漢字圧縮
-
-```text
-漢字圧縮:=助詞削減＋重複統合＋漢字語幹化＋条件／遷移記号化＋最小制御語化
-```
-
-KEY日本語化だけを意味しない。
-
-## Agent goal
-
-```text
-Agent goal:=U明示scopeを必要最小契約で調査→実装→検証→完了
-```
-
-## K1
-
-```text
-K1:=通常Agent runの最小状態block
-```
-
-未完作業、検証、実機、次遷移を管理する。中断再開／handoff時だけrun／契約／baselineを追加する。
-
-## P1L
-
-```text
-P1L:=厳密handoff／中断再開用の長形式契約
-```
-
-通常runでは省略可。PF1を参照して生成し、今回runに関係する権限だけ明示する。
-
-## P1
-
-```text
-P1:=任意の短縮転送表現
-```
-
-P1Lと同時記載しない。escape／round-trip実装前は可逆性を保証しない。
-
-## PF1
-
-```text
-PF1:=継続projectの既定条件
-```
-
-U明示指示より下位。P1L生成前に参照し、権限を拡張しない。
-
-## CompactPrompt
-
-```text
-CompactPrompt:=一般LLM／Project instructions向けの短いKDSL profile
-```
-
-標準構造は `目的／材料／出力／規則／確認`。
-
-## KDSL-Intl
-
-```text
-KDSL-Intl:=非漢字言語／ASCII／英語KEY向け互換subset
-```
-
-KDSL本体ではない。
-
-## 安全契機
-
-```text
-安全契機:=Uが明示した重大条件の意味消失を防ぐ限定保護
-```
-
-汎用AI統制frameworkではなく、推測増殖禁止。
-
-## KDSL_PROMPT
-
-```text
-KDSL_PROMPT:=AI coding tool向け漢字圧縮作業prompt
-```
-
-Codex開発runではK1を併用する。
-
-## KDSL_RESULT／R1
-
-```text
-KDSL_RESULT:=作業結果の短い一時報告
-```
-
-成果物・仕様書・引継書・roadmapではない。
-
-## RT:v
-
-```text
+KDSL:=日本語漢字圧縮DSL
+KDSL-Intl:=非漢字派生subset
+Core:=言語identity／演算子／mode
+profile:=用途別変換規則
+min:=通常圧縮
+dense:=高圧縮
+限定保護:=U明示重大条件の意味消失防止
+KDSL_PROMPT:=AI coding／Agent向け圧縮指示先頭block
+標準運用:=送受双方KDSL正本参照
+互換運用Agent:=AGENTS.md／Skill等でKDSL正本参照＋指定KDSL回答を行う既存AI／Agent
+正本非参照受信:=直接読解互換、出力指定なしならKDSL回答不要
+KDSL-DP:=ADPS向けAuthoring形式（直接実行不可）
+R1／KDSL_RESULT:=作業結果の簡潔報告
+project-context:=永続開発知識/状態の共通意味規約
+Docs:=承認済要求/設計契約/判断知識
+State:=記録された製品開発状態（実装そのものではない）
+正本管轄:=判断対象ごとの情報権威
 RT:v:=対象環境runtime確認済
 ```
 
-build／diff／lint／test／CI passはRT:vではない。
-
-## Validator
-
-```text
-Validator:=形式・欠落・identity違反を検査する非権威的補助
-```
-
-validator passは意味同等・Agent実効性・U承認・RT:v・release readinessを証明しない。
-
-## 旧v2 framework
-
-```text
-Safety Gate Registry／R1C／Packet／Normalization／semantic parser／重P1 schema／旧K1／Binding Evidence
-```
-
-archive資産。必要性が実用上確認された場合だけ再審査する。
+`Agent`、`P1/P1L`、`K1/PF1`は必要な外部層で使用し、KDSLのidentityへ取り込まない。

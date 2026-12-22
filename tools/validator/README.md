@@ -1,52 +1,25 @@
-# Validator
+# Validator / evaluation
 
-KDSL漢字identity、standalone配布物、Agent契約、RunChanged、圧縮評価、R1境界を検査する軽量補助。
+正本は spec/。validatorは補助。検査合格は意味同等・権限・任意LLMの実効性・RT:vの証明ではない。
 
-## 実装
-
-```text
-kdsl_identity_lint.py:=正本identity／必須file／禁止構造
-kdsl_standalone_lint.py:=compiled prompt必須要素／非正本境界／投入量上限
-kdsl_document_lint.py:=active template／exampleの英語KEY・旧v2構造・未定義alias
-kdsl_agent_lint.py:=KDSL_PROMPT＋K1／条件付きP1L・P1・PF1契約
-kdsl_agent_operational_regression.py:=Agent状態遷移回帰
-kdsl_run_changed_git_regression.py:=Git baseline／final stateからRunChanged算出回帰
-kdsl_compression_evaluation.py:=min／dense圧縮量・概念marker評価
-r1_result_lint.py:=日本語KDSL_RESULT field順／RT:v／次／commit境界
-run_canonical_samples.py:=valid／invalid corpus＋active document回帰
-```
-
-## 標準実行
-
-```bash
-python tools/validator/kdsl_identity_lint.py
-python tools/validator/kdsl_standalone_lint.py
-python tools/validator/kdsl_agent_lint.py examples/kanji/agent-codex-run.kdsl.md
+~~~bash
+python -m unittest discover -s tools/validator -p 'test_*.py' -v
 python tools/validator/kdsl_agent_operational_regression.py
 python tools/validator/kdsl_run_changed_git_regression.py
-python tools/validator/kdsl_compression_evaluation.py
-python tools/validator/run_canonical_samples.py
-```
+~~~
 
-個別document／R1検査:
+二値評価器: docs/kdsl-model-eval.md。外部モデルを自動試験から呼ばない。Agent/R1の個別lintは各scriptの --help を参照。新辞書・状態投影の試験は閉じた例示用であり、任意KDSLの汎用parserではない。
 
-```bash
-python tools/validator/kdsl_document_lint.py <file...>
-python tools/validator/r1_result_lint.py <result-file>
-```
+新方式比較: `python tools/validator/kdsl_layer_eval.py` で静的サイズ集計。`kdsl_model_eval.py prepare/run/score --suite layered` で固定質問の実モデル比較。`evaluation/methodology/layered-evaluation.md` 参照。
 
-## 境界
+`kdsl_layer_eval.py --version v2` で属性軸比較サイズ、`kdsl_model_eval.py prepare/run/score --suite layered-v2` で新8方式比較。旧コーパスは変更なし。
 
-```text
-validator:=非権威的補助
-validator pass != 意味同等
-validator pass != 漢字圧縮品質の最終判断
-validator pass != Agent実効性
-validator pass != ユーザー承認
-validator pass != RT:v
-validator pass != release readiness
-```
+## 再構築CI
 
-## 履歴
+`rebuild/kanji-core-identity` へのpushでLinux/WindowsのPython 3.12回帰を実行する。対象はcompile・unittest・Agentシナリオ・実Git帰属・v2静的サイズ。外部LLMへ接続しない。CI合格は実モデル評価・Agent実run・RT:vとは区別する。
 
-実装開始前の`*-design.md`は現行toolと重複し、旧英語field／Safety Gate／Authority中心設計を含むため`main`から除外した。詳細はGit履歴、`v0.1.0-draft` tag、`archive/kdsl-framework-20260718`で保持する。
+`kdsl_memory_eval.py sizes` は辞書反復静的容量、`run/score` は4世代累積記憶の更新＋独立probe評価（明示run時のみLM Studio等loopback APIへ接続）。詳細は evaluation/methodology/memory-v1.md。
+
+Native API: `kdsl_lmstudio.py`、`kdsl_model_eval.py run --api lmstudio --thinking off --context-length 16384`、`kdsl_memory_eval.py run --api lmstudio --version v2`。明示ON/OFF・実ロード設定確認・推論token計測。v1のCLI既定維持。詳細は evaluation/methodology/memory-v2.md。
+
+project-contextの回帰は閉じた例の参照・語義・状態復元判定を検査。汎用parserや実製品の品質保証ではない。詳細は evaluation/methodology/project-context.md。

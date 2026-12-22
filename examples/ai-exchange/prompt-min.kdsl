@@ -1,0 +1,14 @@
+KDSL_PROMPT:
+mode: min
+目的: 移動後cleanup判定純粋関数不具合修正
+対象: transfer_policy.py／test_transfer_policy.pyのみ
+禁止: 後処理の実file操作／commit
+判定:
+  should_delete_source_dir(move_ok, src_empty):
+    移動成功かつsrc dir空→True／移動失敗または非空→False
+  should_delete_link(move_ok, link_exists):
+    移動成功かつlink存在→True／移動失敗またはlink不存在→False
+保持: 両関数名／引数／戻値型／display_status動作
+試験: 各関数2引数真偽全4組合せ追加／既存test保持
+検証: python -m unittest -v 実行→結果確認
+報告: KDSL_RESULT／変更相対path全件／実行済試験のみ／未実施明示

@@ -1,100 +1,106 @@
-# KDSL Base Dev Prompt Template v3.2-kanji-agent
+# KDSL Base Dev Prompt Template v0.1-draft
+
+目的: dev-prompt用途のKDSL_PROMPTで毎回重複する基本契約を提供する。
+
+status: template-draft
+scope: common dev-prompt base
+
+## Header
 
 ```text
 KDSL_PROMPT:
 format: KDSL
 profile: dev-prompt
 mode: min
-safety: normal
-agent: required
-
-局面:
-目的:
-成功条件:
-根拠:
-正本:
-権限:
-承認境界:
-対象:
-非対象:
-作業:
-試験:
-検証:
-停止条件:
-報告: R1
-
-K1:
-状態: 計画
-現在: 初期化
-完了: なし
-未完: {{作業一覧}}
-検証: 未実行
-実機: {{不要|未確認}}
-次: 調査
-停止理由: なし
+safety: lock-critical
 ```
 
-基本:
+## Base priority
 
 ```text
-不可侵:=意味保持／要件保持／明示制約保持
-最適化:=漢字圧縮>Agent完走>明示scope完走>必要最小限安全
-共有材判可→AI丸投禁止
-U観測>AI推測
-1機能=1Phase
-内部Slice完了→停止理由禁止
+要件保持 > 判断安定 > 誤実装防止 > safety gate保持 > 短文化
+U実機観測/screenshot/NG指摘/明示要望 > AI推測
+原因未確→広域修正禁止
 ```
 
-契約:
+## Base safety
 
 ```text
-直近U確定>canonical contract>確認済実機契約>State>source/test>過去結果/会話/旧実装
-source/test/State/KDSL_RESULT:=観測/状態/証跡; 明示なし正本扱禁止
-撤回済/置換済判断再採用禁止
-対象外観測可能意味変更禁止
-現実装契約違反→scope内復元
-確定契約変更必要→停止
-契約test削除/反転/弱体化禁止
-test pass!=契約適合
+未確認→確認済扱禁止
+未実行→実行済扱禁止
+build未確認→成功扱禁止
+Runtime未確認→確認済扱禁止
+実装状態未確認→断定禁止
+build/diff/lint/test pass != RT:v
+RT:v=対象環境runtime確認済のみ
+KDSL_RESULT NEXT:=提案, 実行許可扱禁止
+KDSL_RESULT COMMIT:=実行済commitまたは推奨message, 自動commit許可扱禁止
 ```
 
-Agent:
+## D禁止
 
 ```text
-K1確認→未完選択→明示権限照合→実行→検証→K1更新→未完ありなら再帰
-K1更新→目的／対象／権限変更禁止
-必要操作=承認待→境界直前まで実行
+D禁止=要件変/方針変/rollback/revert/再実装/未push破棄/正本変/UI契約変/妥協案/data schema/public API/保存形式変更→実装指示禁止
+D禁止時→実装指示化保留/理由/現要件/A-B案/推奨案/承認理由
+D禁含→AI coding prompt全文禁止
 ```
 
-厳密handoff／中断再開時のみ:
+## Repo/public protection
 
 ```text
-PF1参照→P1L生成→K1へrun／契約／baseline追加
-P1:=任意短縮／P1Lと併記禁止
+public履歴改竄禁止
+公開済tag移動禁止
+Release Assets上書前提操作禁止
+public repo操作禁止 unless U明示承認
 ```
 
-安全:
+## Template safety
 
 ```text
-明示criticalのみ保持
-U未指定gate追加禁止
-安全理由scope／Phase／architecture拡張禁止
-追加hardening混入禁止
+template_unreadable→停止
+unknown template/alias/preset推測禁止
+template参照のみで読了扱禁止
 ```
 
-報告:
+## Required instance fields
+
+このbase templateを使うKDSL_PROMPTは、instance側で次を明示する。
 
 ```text
-KDSL_RESULT:
-状態:
-局面:
-要約:
-変更:
-理由:
-実行:
-検証:
-実機:
-危険:
-次:
-commit:
+Phase
+目的
+repo/path/branch/HEAD条件
+対象Slice
+非対象
+変更対象
+AUTHORITY
+禁止
+停止条件
+検証
+R1/KDSL_RESULT要求
+```
+
+## AUTHORITY default
+
+instance側で上書き明示がない場合は安全側へ倒す。
+
+```text
+read: allow
+edit: forbid
+stage: forbid
+commit: forbid
+push: forbid
+release: forbid
+public_repo: forbid
+destructive_ops: forbid
+```
+
+## Stop defaults
+
+```text
+前提不一致→停止
+対象Slice外変更必要→停止
+D禁止含→停止/承認待
+Runtime根拠不確実→RT:v禁止
+commit/push/release権限不明→実行禁止
 ```
