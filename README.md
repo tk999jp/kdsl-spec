@@ -12,6 +12,8 @@ KDSL:=日本語指示／意味情報→漢字語幹／記号／最小制御語�
 
 Agent実行基盤は任意だが、AI間通信はKDSLの主要用途。 [運用配置](docs/usage-placement.md)／[双方向伝達評価](evaluation/methodology/ai-exchange.md)。
 
+継続開発向け任意Profile: [project-context](spec/profiles/kdsl-profile-project-context.md)。Docs／Stateの意味・責務・更新・復元を共通化し、漢字圧縮を手段として利用。製品固有path・仕様・実行環境は保持。
+
 ## 最小利用
 
 自然文：
@@ -30,7 +32,7 @@ KDSL：
 
 - `spec/core/`：漢字圧縮の定義／記法／mode。ここがKDSL本体。
 - `spec/dictionary/`：任意共通辞書（意味束・版・参照）。
-- `spec/profiles/`：Prompt／Data／Agent定義／Skill定義。
+- `spec/profiles/`：Prompt／Data／Project Context／Agent定義／Skill定義。
 - `spec/agent/`：明示Agent runの実行管理（Coreと分離）。
 - `evaluation/`：比較fixture・実測記録・評価方法。
 - `prompts/kdsl-converter-standalone.md`：単独投入用converter。

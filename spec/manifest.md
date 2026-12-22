@@ -18,6 +18,7 @@
 | 一般変換 | `spec/profiles/kdsl-converter-prompt.md` |
 | 開発指示 | `spec/profiles/kdsl-profile-dev-prompt.md` |
 | 任意共通辞書 | `spec/dictionary/kdsl-dictionary.md` |
+| 製品開発Context（Docs／State） | `spec/profiles/kdsl-profile-project-context.md` |
 | 永続意味記憶 | `spec/profiles/kdsl-profile-semantic-data.md` |
 | 静的Agent定義 | `spec/profiles/kdsl-profile-agent-definition.md` |
 | Skill定義 | `spec/profiles/kdsl-profile-skill-definition.md` |

@@ -14,6 +14,10 @@ KDSL_PROMPT:=AI coding／Agent向け圧縮指示先頭block
 正本非参照受信:=直接読解互換、出力指定なしならKDSL回答不要
 KDSL-DP:=ADPS向けAuthoring形式（直接実行不可）
 R1／KDSL_RESULT:=作業結果の簡潔報告
+project-context:=永続開発知識/状態の共通意味規約
+Docs:=承認済要求/設計契約/判断知識
+State:=記録された製品開発状態（実装そのものではない）
+正本管轄:=判断対象ごとの情報権威
 RT:v:=対象環境runtime確認済
 ```
 

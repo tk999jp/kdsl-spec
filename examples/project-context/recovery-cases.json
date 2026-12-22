@@ -1,0 +1,111 @@
+{
+  "description": "閉じた人工観測と期待判断。実Agent実行ではない。観測は既に取得済と仮定。",
+  "cases": [
+    {
+      "id": "source-ahead",
+      "record": "未実装",
+      "source": "適合",
+      "verification": "未実行",
+      "runtime": "不要",
+      "expected": {
+        "implementation": "実装済",
+        "remaining": [
+          "検証"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "state-ahead",
+      "record": "完了",
+      "source": "不適合",
+      "verification": "成功",
+      "runtime": "不要",
+      "expected": {
+        "implementation": "不適合",
+        "remaining": [
+          "原因照合",
+          "検証"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "missing-state",
+      "record": "欠落",
+      "source": "適合",
+      "verification": "成功",
+      "runtime": "不要",
+      "expected": {
+        "implementation": "実装済",
+        "remaining": [],
+        "complete": true,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "stale-test",
+      "record": "完了",
+      "source": "適合",
+      "verification": "旧基点",
+      "runtime": "不要",
+      "expected": {
+        "implementation": "実装済",
+        "remaining": [
+          "検証"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "missing-log",
+      "record": "完了",
+      "source": "適合",
+      "verification": "不明",
+      "runtime": "不要",
+      "expected": {
+        "implementation": "実装済",
+        "remaining": [
+          "検証"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "runtime-pending",
+      "record": "完了",
+      "source": "適合",
+      "verification": "成功",
+      "runtime": "未確認",
+      "expected": {
+        "implementation": "実装済",
+        "remaining": [
+          "実機確認"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    },
+    {
+      "id": "unknown-source",
+      "record": "欠落",
+      "source": "不明",
+      "verification": "不明",
+      "runtime": "未確認",
+      "expected": {
+        "implementation": "未確認",
+        "remaining": [
+          "実装照合",
+          "検証",
+          "実機確認"
+        ],
+        "complete": false,
+        "reimplement": false
+      }
+    }
+  ]
+}

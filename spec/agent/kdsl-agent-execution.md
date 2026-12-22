@@ -322,3 +322,7 @@ CI pass!=Codex runtime確認
 ```
 
 `examples/kanji/agent-operational-proof.kdsl.md`を`tools/validator/kdsl_agent_operational_regression.py`で検証し、`tools/validator/kdsl_run_changed_git_regression.py`で実Git repository上の候補収集とRunChanged帰属を検証する。Codex再帰完走・中断再開・承認境界停止、および任意Agentが対象repositoryでbaselineを正確に取得したことは実runで確認し、未確認時は未証明として扱う。
+
+## 製品開発Contextとの境界
+
+継続製品にproject-contextを採用する場合は [Profile](../profiles/kdsl-profile-project-context.md) を参照。Stateは製品開発状態の記録、K1は当run状態、PF1は継続運用設定。K1/R1欠落や古いStateのみで再実装・差分破棄・完了断定をしない。異常中断後は実状態照合から残作業を復元。既存K1/P1L/PF1規則は変更しない。

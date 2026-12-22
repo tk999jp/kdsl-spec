@@ -21,3 +21,5 @@ python tools/validator/kdsl_run_changed_git_regression.py
 `kdsl_memory_eval.py sizes` は辞書反復静的容量、`run/score` は4世代累積記憶の更新＋独立probe評価（明示run時のみLM Studio等loopback APIへ接続）。詳細は evaluation/methodology/memory-v1.md。
 
 Native API: `kdsl_lmstudio.py`、`kdsl_model_eval.py run --api lmstudio --thinking off --context-length 16384`、`kdsl_memory_eval.py run --api lmstudio --version v2`。明示ON/OFF・実ロード設定確認・推論token計測。v1のCLI既定維持。詳細は evaluation/methodology/memory-v2.md。
+
+project-contextの回帰は閉じた例の参照・語義・状態復元判定を検査。汎用parserや実製品の品質保証ではない。詳細は evaluation/methodology/project-context.md。

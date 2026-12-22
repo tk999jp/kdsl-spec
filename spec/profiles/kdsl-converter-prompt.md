@@ -27,7 +27,7 @@
 
 ## mode／用途
 
-minは自己完結優先。denseは意味束・版固定辞書・基点差分を含む総投入量で利益を判断。未解決参照／条件差のある束化禁止。圧縮困難意味は自然文保持。対象に応じ dev-prompt／compact-prompt／semantic-data／agent-definition／skill-definition／Intlを選択。Dataの命令化、静的Agent定義とK1の混同は禁止。
+minは自己完結優先。denseは意味束・版固定辞書・基点差分を含む総投入量で利益を判断。未解決参照／条件差のある束化禁止。圧縮困難意味は自然文保持。対象に応じ dev-prompt／compact-prompt／semantic-data／project-context／agent-definition／skill-definition／Intlを選択。project-contextはDocs/State責務・参照・確定性保持。Dataの命令化、静的Agent定義とK1の混同は禁止。
 
 ## 入力がprompt本文のみのとき
 

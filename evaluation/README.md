@@ -41,3 +41,7 @@
 - [memory-v1実測・Native OFF単発確認](results/memory-v1-qwen35-9b-20261203-05.md)
 - [Native OFF実測・生成記憶診断](results/memory-native-off-20261206.md)。ON同API比較は未実施。
 - 永続記憶は応用評価として保存。memory-v3／決定的状態投影の追加開発は保留。
+
+## 製品開発Context（project-context）
+
+[評価手順](methodology/project-context.md)。意味保持・選択読込・異種Agent継続・異常復元・運用負荷を分離計測。実製品採用／実Agent復元は未確認。
